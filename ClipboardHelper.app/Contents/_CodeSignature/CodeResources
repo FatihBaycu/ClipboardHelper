@@ -3,9 +3,22 @@
 <plist version="1.0">
 <dict>
 	<key>files</key>
-	<dict/>
+	<dict>
+		<key>Resources/ClipboardHelper.icns</key>
+		<data>
+		kAyvZbK0KiwV+5PJuNyyZy2kvy0=
+		</data>
+	</dict>
 	<key>files2</key>
-	<dict/>
+	<dict>
+		<key>Resources/ClipboardHelper.icns</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			jMJ88h9JcWg5OCiIeOODZ6Bn6u5KzhubBCXzOPtkaMc=
+			</data>
+		</dict>
+	</dict>
 	<key>rules</key>
 	<dict>
 		<key>^Resources/</key>

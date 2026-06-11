@@ -1,38 +1,61 @@
 #!/bin/bash
 #
 # build_helper.sh
-# ClipboardHelper uygulamasını Universal (.app) olarak derleyen betik.
+# Script that compiles ClipboardHelper app as a Universal (.app) binary.
 #
 
 set -e
 
-# Betiğin bulunduğu klasöre geç
+# Change to the script directory
 cd "$(dirname "$0")"
 
-echo "🧹 1. Eski derleme artıkları temizleniyor..."
+echo "🧹 1. Cleaning old build artifacts..."
 rm -rf ClipboardHelper.app
 rm -f helper_arm64 helper_x86_64
 
-echo "🏗️ 2. Apple Silicon (arm64) mimarisi derleniyor..."
+echo "🏗️ 2. Compiling Apple Silicon (arm64) architecture..."
 swiftc -sdk $(xcrun --show-sdk-path --sdk macosx) \
        -target arm64-apple-macosx14.0 \
        -O main.swift \
        -o helper_arm64
 
-echo "🏗️ 3. Intel (x86_64) mimarisi derleniyor..."
+echo "🏗️ 3. Compiling Intel (x86_64) architecture..."
 swiftc -sdk $(xcrun --show-sdk-path --sdk macosx) \
        -target x86_64-apple-macosx14.0 \
        -O main.swift \
        -o helper_x86_64
 
-echo "📦 4. Mimariler birleştiriliyor (Universal Binary)..."
+echo "📦 4. Merging architectures (Universal Binary)..."
 mkdir -p ClipboardHelper.app/Contents/MacOS
 lipo -create helper_arm64 helper_x86_64 -output ClipboardHelper.app/Contents/MacOS/ClipboardHelper
 
-# Geçici mimari çıktılarını sil
+# Remove temporary architecture outputs
 rm helper_arm64 helper_x86_64
 
-echo "📄 5. Info.plist yapılandırılıyor..."
+echo "🎨 4.5. Creating application icon..."
+if [ -f "ClipboardHelper.png" ]; then
+    mkdir -p ClipboardHelper.iconset
+    sips -z 16 16     ClipboardHelper.png --out ClipboardHelper.iconset/icon_16x16.png > /dev/null 2>&1
+    sips -z 32 32     ClipboardHelper.png --out ClipboardHelper.iconset/icon_16x16@2x.png > /dev/null 2>&1
+    sips -z 32 32     ClipboardHelper.png --out ClipboardHelper.iconset/icon_32x32.png > /dev/null 2>&1
+    sips -z 64 64     ClipboardHelper.png --out ClipboardHelper.iconset/icon_32x32@2x.png > /dev/null 2>&1
+    sips -z 128 128   ClipboardHelper.png --out ClipboardHelper.iconset/icon_128x128.png > /dev/null 2>&1
+    sips -z 256 256   ClipboardHelper.png --out ClipboardHelper.iconset/icon_128x128@2x.png > /dev/null 2>&1
+    sips -z 256 256   ClipboardHelper.png --out ClipboardHelper.iconset/icon_256x256.png > /dev/null 2>&1
+    sips -z 512 512   ClipboardHelper.png --out ClipboardHelper.iconset/icon_256x256@2x.png > /dev/null 2>&1
+    sips -z 512 512   ClipboardHelper.png --out ClipboardHelper.iconset/icon_512x512.png > /dev/null 2>&1
+    sips -z 1024 1024 ClipboardHelper.png --out ClipboardHelper.iconset/icon_512x512@2x.png > /dev/null 2>&1
+    
+    iconutil -c icns ClipboardHelper.iconset
+    rm -rf ClipboardHelper.iconset
+    
+    mkdir -p ClipboardHelper.app/Contents/Resources
+    mv ClipboardHelper.icns ClipboardHelper.app/Contents/Resources/
+else
+    echo "⚠️ Warning: ClipboardHelper.png not found, default icon will be used."
+fi
+
+echo "📄 5. Configuring Info.plist..."
 cat <<EOF > ClipboardHelper.app/Contents/Info.plist
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -56,14 +79,16 @@ cat <<EOF > ClipboardHelper.app/Contents/Info.plist
     <true/>
     <key>MACOSX_DEPLOYMENT_TARGET</key>
     <string>14.0</string>
+    <key>CFBundleIconFile</key>
+    <string>ClipboardHelper</string>
 </dict>
 </plist>
 EOF
 
-# Çalıştırma izni ver
+# Set executable permissions
 chmod +x ClipboardHelper.app/Contents/MacOS/ClipboardHelper
 
-echo "🔑 6. Uygulama imzalanıyor (Ad-hoc codesign)..."
+echo "🔑 6. Signing application (Ad-hoc codesign)..."
 codesign --force --deep --sign - ClipboardHelper.app
 
-echo "✨ BAŞARILI: ClipboardHelper.app (Universal Binary) başarıyla oluşturuldu!"
+echo "✨ SUCCESS: ClipboardHelper.app (Universal Binary) successfully created!"

@@ -1,32 +1,32 @@
 #!/bin/bash
-# ClipboardHelper - Kolay Kurulum Betiği
+# ClipboardHelper - Easy Installation Script
 
 set -e
 
-echo "🚀 ClipboardHelper Kurulumu Başlıyor..."
+echo "🚀 Starting ClipboardHelper Installation..."
 
-# Repo kök dizinini bul
+# Find repository root directory
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$DIR"
 
-echo "📦 Arka plan servisi derleniyor..."
+echo "📦 Compiling background service..."
 ./build_helper.sh > /dev/null 2>&1
 
 if [ ! -d "ClipboardHelper.app" ]; then
-    echo "❌ Derleme başarısız oldu."
+    echo "❌ Build failed."
     exit 1
 fi
 
-echo "🔄 Yardımcı servis başlatılıyor..."
+echo "🔄 Starting helper service..."
 killall ClipboardHelper 2>/dev/null || true
 open "ClipboardHelper.app"
 
 echo ""
-echo "✅ Kurulum Tamamlandı!"
+echo "✅ Installation Completed!"
 echo ""
-echo "⚠️  ÖNEMLİ: Eğer sistem erişilebilirlik izni isterse:"
-echo "1. Açılan pencerede 'Sistem Ayarları'nı Aç' (Open System Settings) butonuna tıklayın."
-echo "2. Listeden ClipboardHelper'ı bulup anahtarını aktif hale getirin."
-echo "3. Eğer zaten aktifse, kapatıp tekrar açın."
+echo "⚠️  IMPORTANT: If the system asks for accessibility permissions:"
+echo "1. Click the 'Open System Settings' button in the popup window."
+echo "2. Find ClipboardHelper in the list and enable its switch."
+echo "3. If it is already active, turn it off and on again."
 echo ""
-echo "Ardından Clipboard uygulamasında Otomatik Yapıştırma (Auto-Paste) özelliğini kullanabilirsiniz."
+echo "Afterwards, you can use the Auto-Paste feature in the Clipboard application."

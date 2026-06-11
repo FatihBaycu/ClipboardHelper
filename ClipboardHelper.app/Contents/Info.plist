@@ -20,5 +20,7 @@
     <true/>
     <key>MACOSX_DEPLOYMENT_TARGET</key>
     <string>14.0</string>
+    <key>CFBundleIconFile</key>
+    <string>ClipboardHelper</string>
 </dict>
 </plist>

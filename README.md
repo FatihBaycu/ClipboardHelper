@@ -1,38 +1,44 @@
 # Clipboard Auto-Paste Helper
 
-Clipboard uygulaması App Store kuralları (App Sandbox) gereği, doğrudan sistem genelinde yapıştırma (Cmd+V) simülasyonu yapamaz. Bu engeli aşmak ve tam bir kullanıcı deneyimi sunmak için bu "Helper" (Yardımcı) uygulamayı geliştirdik.
+Due to App Store guidelines (App Sandbox), the main Clipboard application cannot simulate system-wide pasting (Cmd+V) directly. To bypass this limitation and provide a seamless user experience, we developed this "Helper" application.
 
-## 🚀 Hızlı Kurulum
+## 🚀 Installation
 
-Terminal'i açın ve aşağıdaki komutu yapıştırın:
+1. Download the latest version **`ClipboardHelper.dmg`** and double-click to open it.
+2. Install the `ClipboardHelper` application by dragging and dropping it onto the **Applications** folder shortcut in the window.
+3. Open your Applications folder and double-click `ClipboardHelper` to run it.
 
-```bash
-cd ClipboardHelper && ./install.sh
-```
+### 🔒 Granting Permissions
 
-*(Veya `ClipboardHelper` klasörüne gidip `install.sh` dosyasına çift tıklayarak çalıştırabilirsiniz.)*
+Due to macOS security policies, the Helper application requires **Accessibility** permission in order to simulate keyboard shortcuts (Cmd+V) in the background.
 
-### 🔒 İzinlerin Verilmesi
+1. When you run the application for the first time, a system permission dialog will appear. Click the **"Open System Settings"** button.
+2. Find the `ClipboardHelper` application in the list and turn on its switch.
+3. If `ClipboardHelper` is not in the list, you can add it manually by clicking the **`+`** button at the bottom of the list and selecting `/Applications/ClipboardHelper.app`.
 
-macOS güvenlik politikaları gereği, Helper uygulamasının arka planda klavye kısayolu (Cmd+V) gönderebilmesi için **Erişilebilirlik (Accessibility)** iznine ihtiyacı vardır.
+## 🛠️ Troubleshooting
 
-1. Script çalıştıktan sonra ekrana bir izin uyarısı gelirse, **"Sistem Ayarlarını Aç"** (Open System Settings) butonuna tıklayın.
-2. Listede `ClipboardHelper` uygulamasını bulun ve yanındaki anahtarı **açık** konuma getirin.
-3. Eğer ClipboardHelper listede yoksa, alt kısımdaki **`+`** butonuna tıklayarak uygulamayı manuel olarak ekleyebilirsiniz (`ClipboardHelper/ClipboardHelper.app`).
+If auto-paste is not working even though you granted permission (for example, if you updated the application), macOS might have suspended the old permission. To resolve this:
 
-## 🛠️ Sorun Giderme (Troubleshooting)
-
-Eğer izin verdiğiniz halde yapıştırma işlemi çalışmıyorsa (örneğin uygulamayı güncellediyseniz), macOS eski izni askıya almış olabilir. Çözüm çok basittir:
-
-1. Terminal'i açın ve izni sıfırlayın:
+1. Open Terminal and reset the permission:
    ```bash
    tccutil reset Accessibility fatih.baycu.ClipboardHelper
    ```
-2. Sistem Ayarları > Gizlilik ve Güvenlik > Erişilebilirlik sekmesine gidin.
-3. Listeden `ClipboardHelper`'ı seçip **`-` (eksi)** butonuna basarak silin.
-4. Terminal'den `install.sh` betiğini tekrar çalıştırın ve izni en baştan verin.
+2. Go to System Settings > Privacy & Security > Accessibility.
+3. Select `ClipboardHelper` from the list and click the **`-` (minus)** button to delete it.
+4. Restart the `ClipboardHelper` application and grant permission from scratch.
 
-## 📦 Dağıtım
+## 🛠️ For Developers
 
-Bu klasör (`ClipboardHelper.app`) bağımsız bir uygulamadır. Sadece bu klasörü bir ZIP dosyası haline getirip Github Releases veya kendi web siteniz üzerinden kullanıcılarınıza sunabilirsiniz. 
-Kullanıcılarınız, uygulamayı açıp Erişilebilirlik iznini vererek Sandbox kısıtlamasına takılmadan tüm özellikleri kullanabilirler.
+### Preparing the DMG Installation Package
+
+To compile the application, generate icons, and build a distribution-ready drag-and-drop DMG, run the `create_dmg.sh` script in the root directory:
+
+```bash
+./create_dmg.sh
+```
+
+This script automatically performs the following steps:
+1. Generates icons in all standard sizes using the `ClipboardHelper.png` image and packages them into `ClipboardHelper.icns`.
+2. Compiles the application as a Universal Binary (`arm64` & `x86_64`) with the compiled icon using `build_helper.sh`.
+3. Mounts a temporary disk image, configures the background, window size, and icon positions using AppleScript, and exports the final `ClipboardHelper.dmg`.
